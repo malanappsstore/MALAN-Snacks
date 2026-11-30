@@ -334,15 +334,25 @@ function saveCl(id){
 }
 
 function waUrl(n){
-  const ds=Object.values(S.d).filter(d=>d.client===n&&debe(d)>0).sort((a,b)=>a.date<b.date?-1:1),c=Object.values(S.cl).find(c=>c.name===n);
-  let ph=String((c&&c.phone)||(ds[0]&&ds[0].phone)||'').replace(/\D/g,'');if(ph&&ph.length<=10)ph='57'+ph;
+  const ds=Object.values(S.d).filter(d=>d.client===n&&debe(d)>0).sort((a,b)=>a.date<b.date?-1:1);
+  const c=Object.values(S.cl).find(c=>c.name===n);
+  let ph=String((c&&c.phone)||(ds[0]&&ds[0].phone)||'').replace(/\D/g,'');
+  if(ph&&ph.length<=10)ph='57'+ph;
   let t=(TH.enc?TH.enc+'\n\n':'')+(TH.sal!==undefined?TH.sal:'Hola {nombre}, te recuerdo tu saldo pendiente:').replace(/\{nombre\}/g,n)+'\n';
-  let last='';ds.forEach(d=>{if(d.date!==last){t+='\n\n📅 '+d.date.split('-').reverse().join('/');last=d.date}t+='\n• '+(d.money?d.items[0].n:d.items.map(i=>i.q+' '+i.n).join(', '))+' — '+$$(d.total)+((d.paid||0)>0?' (abonaste '+$$(d.paid)+', debes '+$$(debe(d))+')':'')+(d.con?'\n🎲 con '+d.con:'')});
-  return 'https://wa.me/'+ph+'?text='+encodeURIComponent(t+'\n\nTotal a pagar: '+$$(ds.reduce((a,d)=>a+debe(d),0))+'\n\n'+finTxt())
+  let last='';
+  ds.forEach(d=>{
+    if(d.date!==last){t+='\n\n📅 '+d.date.split('-').reverse().join('/');last=d.date}
+    const saldo = debe(d);                    // 👈 el saldo real a mostrar
+    const detalle = d.money ? d.items[0].n : d.items.map(i=>i.q+' '+i.n).join(', ');
+    // Si hubo abono, mostramos el total original como contexto, pero el monto de la línea es el saldo
+    const linea = (d.paid||0)>0
+      ? `• ${detalle} — total ${$$(d.total)}, abonaste ${$$(d.paid||0)}, **debes ${$$(saldo)}**`
+      : `• ${detalle} — ${$$(saldo)}`;
+    t+='\n'+linea+(d.con?'\n🎲 con '+d.con:'');
+  });
+  const totalReal = ds.reduce((a,d)=>a+debe(d),0);
+  return 'https://wa.me/'+ph+'?text='+encodeURIComponent(t+'\n\nTotal a pagar: '+$$(totalReal)+'\n\n'+finTxt())
 }
-
-let av=null;
-let busqV='',busqF='',busqC='',busqS='',busqAj='', fVd='',fVh='',fVcli='';
 
 async function anular(k,i){
   if(av!==i){ const el=$('#am');if(el)anularSel=el.value; av=i;return render(); }
@@ -568,7 +578,17 @@ function vCj(){
 }
 function aj(i){const h=vAj().split('\n<div class=card>');return h[i]?(i?'<div class=card>':'')+h[i]:''}
 function chh(){const e=fp($('#cn').value.trim()),el=$('#ch');if(!el)return;el.innerHTML=e?'Última compra: '+(e[1].lc?'<b>'+$$(e[1].lc)+' c/u</b>'+(e[1].ld?' ('+e[1].ld.split('-').reverse().join('/')+')':''):'sin dato')+' · Costo promedio: '+$$(e[1].cost)+' · Stock: '+e[1].stock:''}
-
+function chh3(){
+  const q=+($('#cq')||{}).value||0;
+  const v=+($('#cv')||{}).value||0;
+  const el=$('#cu');
+  if(!el)return;
+  if(q>0&&v>0){
+    el.innerHTML='Costo unitario: <b>'+$$(v/q)+' c/u</b> <span class="mu">('+$$(v)+' ÷ '+q+' uds)</span>';
+  }else{
+    el.innerHTML='';
+  }
+}
 function tint(r,o){if(['bg','card','tx'].some(k=>o[k])){r.style.setProperty('--in','color-mix(in srgb,var(--card) 88%,var(--tx) 12%)');r.style.setProperty('--bd','color-mix(in srgb,var(--card) 75%,var(--tx) 25%)');r.style.setProperty('--mu','color-mix(in srgb,var(--tx) 65%,var(--card) 35%)')}else['--in','--bd','--mu'].forEach(p=>r.style.removeProperty(p))}
 function tint2(r,o){
   const s=(p,v)=>v?r.style.setProperty(p,v):r.style.removeProperty(p),c=['bg','card','tx'].some(k=>o[k]);
@@ -890,7 +910,8 @@ ${ps.map(stRow).join('')}
 </div>
 <div class=card><h2>Factura de compra</h2><label>Producto (nuevo o existente)</label><input id=cn list=pl oninput="chh()" autocomplete=off><datalist id=pl>${psAll.map(p=>'<option>'+esc(p.name)+'</option>').join('')}</datalist>
 <p id=ch class=mu style="margin:4px 0"></p>
-<div class=row><div><label>Cantidad</label><input id=cq type=number></div><div><label>Valor total pagado</label><input id=cv type=number></div></div>
+<div class=row><div><label>Cantidad</label><input id=cq type=number oninput="chh3()"></div><div><label>Valor total pagado</label><input id=cv type=number oninput="chh3()"></div></div>
+<p id=cu class=mu style="margin:4px 0 6px"></p>
 <label>Precio de venta (obligatorio si es nuevo)</label><input id=cp type=number><button class=s onclick="addI()">+ Agregar a la factura</button>
 ${inv.map((x,i)=>`<div class=kv><span>${x.q}× ${esc(x.n)}<br><span class=mu>costo por unidad ${$$(x.v/x.q)}</span></span><b>${$$(x.v)} <a onclick="inv.splice(${i},1);render()">✕</a></b></div>`).join('')}
 <div class=kv><span>Total de la factura</span><b class=big>${$$(inv.reduce((a,x)=>a+x.v,0))}</b></div>
@@ -929,7 +950,7 @@ function render(){
   status()
 }
 
-window.M = { render, vD, vV2, vVn3, vF2, vCl, vSt, vQ, vCj, vR, vZ3, menu, go, vender, pagar, addI, comprar, consumo, mov, saldo, respaldo, exportar, leer, importar, th, saveCl, saveP, delP, delCl, saveDm, editMn, savMn, cerrar, anularCierre, addC, cancelV, anular, ajustar, cambio, devolver, dr, savC, canC, edit, logo, bgimg, chh, chh2, fillPh, pp, pagar2, copiar, setTab: (t) => { tab = t; go(); }, setSub: (s) => { sub = s; render(); }, setSc: (s) => { sc = s; render(); }, setCf2: (s) => { cf2 = s; render(); }, setTipo: (t) => { tipo = t; render(); }, limpiarF: () => { fVd=''; fVh=''; fVcli=''; render(); } };
+window.M = { render, vD, vV2, vVn3, vF2, vCl, vSt, vQ, vCj, vR, vZ3, menu, go, vender, pagar, addI, comprar, consumo, mov, saldo, respaldo, exportar, leer, importar, th, saveCl, saveP, delP, delCl, saveDm, editMn, savMn, cerrar, anularCierre, addC, cancelV, anular, ajustar, cambio, devolver, dr, savC, canC, edit, logo, bgimg, chh, chh2, chh3, fillPh, pp, pagar2, copiar, ... }
 
 const firebaseConfig = { apiKey: "AIzaSyD4eEHntHzjs6SPjPf2Djaka7vAnvrgYPo", authDomain: "malan-snacks.firebaseapp.com", projectId: "malan-snacks", storageBucket: "malan-snacks.firebasestorage.app", messagingSenderId: "930913775226", appId: "1:930913775226:web:bb1b1a4f7bc2de33be15c3" };
 firebase.initializeApp(firebaseConfig);
