@@ -353,7 +353,8 @@ function waUrl(n){
   const totalReal = ds.reduce((a,d)=>a+debe(d),0);
   return 'https://wa.me/'+ph+'?text='+encodeURIComponent(t+'\n\nTotal a pagar: '+$$(totalReal)+'\n\n'+finTxt())
 }
-
+let av=null;
+let busqV='',busqF='',busqC='',busqS='',busqAj='', fVd='',fVh='',fVcli='';
 async function anular(k,i){
   if(av!==i){ const el=$('#am');if(el)anularSel=el.value; av=i;return render(); }
   av=null; const m=anularSel||'Efectivo'; const s=(k==='s'?S.s:S.d)[i]; if(!s)return;
