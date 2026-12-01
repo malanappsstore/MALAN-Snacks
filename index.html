@@ -572,9 +572,6 @@ function vZ2(){
   <label>Modo</label><select onchange="dr('mode',this.value)">${Object.keys(MD).map(v=>`<option value=${v} ${(DR.mode||'auto')===v?'selected':''}>${MD[v]}</option>`).join('')}</select><h3>Colores rápidos (barra y botones)</h3><div class=row style="flex-wrap:wrap">${pre.map(([n,c])=>`<button style="background:${c}" onclick="dr('ac','${c}');render()">${n}</button>`).join('')}</div>${sw('Color principal','ac','#1f4e78')}${sw('Fondo de la app','bg','#f4f6f8')}${sw('Fondo de las tarjetas','card','#ffffff')}${sw('Color del texto','tx','#1b2430')}<h3>Casillas para completar</h3>${sw('Fondo de las casillas','inbg','#fff9db')}${sw('Texto de las casillas','intx','#1b2430')}<button class=s onclick="['ac','bg','card','tx','inbg','intx','bgimg'].forEach(k=>delete DR[k]);applyX(DR);render()">Restablecer colores</button>${btn}</div>`:`<div class=card>${hd('Apariencia','apar')}<div class=kv><span>Nombre del negocio</span><b>${esc(TH.name||'MALAN Snacks')}</b></div><div class=kv><span>Logo</span><span>${TH.logo?`<img src="${TH.logo}" style="width:56px;height:56px;border-radius:8px;object-fit:cover">`:'Sin logo'}</span></div><div class=kv><span>Imagen de Fondo</span><span>${TH.bgimg?`<img src="${TH.bgimg}" style="width:56px;height:56px;border-radius:8px;object-fit:cover">`:'Sin fondo'}</span></div><div class=kv><span>Modo</span><b>${MD[TH.mode||'auto']}</b></div><div class=kv><span>Colores</span><span>${dot(TH.ac,'#1f4e78')} ${dot(TH.bg,'#f4f6f8')} ${dot(TH.card,'#ffffff')} ${dot(TH.tx,'#1b2430')}</span></div><div class=kv><span>Casillas (fondo y texto)</span><span>${dot(TH.inbg,'#fff9db')} ${dot(TH.intx,'#1b2430')}</span></div></div>`;
   return [resp,cobro,apar]
 }
-
-let sc='res';
-const SUBC=[['res','Saldo y movimientos'],['mov','Resumen de movimientos']];
 let sc='res';
 const SUBC=[['res','Saldo y movimientos'],['mov','Resumen de movimientos']];
 function vCj(){
