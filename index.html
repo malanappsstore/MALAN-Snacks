@@ -809,13 +809,16 @@ async function cerrar(){
       if(!conservar) await del('sales',i); 
     }
     for (const [i,d] of Object.entries(S.d)) {
-      if(debe(d)<=0){
-        snap.debts[i]=d;if(!d.money)put(d.client,d.items,d.total,d.cost,d.date,d.ticket);
-        if(!conservar) await del('debts',i);
-      }else{
-        snap.p0[i]=d.paid0||0;await save('debts',i,{paid0:d.paid||0});
-      }
-    }
+  if(debe(d)<=0){
+    snap.debts[i]=d;if(!d.money)put(d.client,d.items,d.total,d.cost,d.date,d.ticket);
+    if(!conservar) await del('debts',i);
+  }else{
+    snap.p0[i]=d.paid0||0;
+    // AQUI ESTA LA MAGIA: Ajustamos el total al saldo real y borramos el rastro del abono viejo
+    const saldoPendiente = debe(d);
+    await save('debts',i,{total:saldoPendiente, paid:0, paid0:0});
+  }
+}
     for (const x of Object.values(g)) {
       delete x.t;x.ganancia=x.total-x.costo;const hid=nid();snap.hist.push(hid);await save('hist',hid,x);
     }
