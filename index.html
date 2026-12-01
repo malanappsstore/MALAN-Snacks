@@ -164,7 +164,11 @@ function nid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function tot(it){return it.reduce((a,x)=>a+x.q*x.p,0)}
 function cst(it){return it.reduce((a,x)=>a+x.q*x.c,0)}
 function debe(d){return Math.max(0,d.total-(d.paid||0))}
-function bal(m){return (m==='Efectivo'?S.cfg.efi:S.cfg.dvi)+cyf(S.c).filter(x=>x.method===m).reduce((a,x)=>a+(x.in||0)-(x.out||0),0)}
+function bal(m){
+  const saldoInicial = Number((m==='Efectivo'?S.cfg.efi:S.cfg.dvi) || 0);
+  const movimientos = cyf(S.c).filter(x=>x.method===m).reduce((a,x)=>a+(Number(x.in)||0)-(Number(x.out)||0),0);
+  return saldoInicial + movimientos;
+}
 const gd=(d,p)=>{let g=0,r=p;d.items.forEach(i=>{const t=i.q*i.p,c=i.q*i.c,x=Math.min(t,Math.max(0,r));r-=x;g+=Math.max(0,Math.min(t-c,x-c))});return g};
 function gan(){let g=0;Object.values(S.s).forEach(s=>g+=s.total-s.cost);ND().forEach(d=>g+=gd(d,d.paid||0)-gd(d,d.paid0||0));return g}
 function gastosNeg(){return cyf(S.c).filter(x=>x.concept==='Gasto').reduce((a,x)=>a+(x.out||0),0)}
