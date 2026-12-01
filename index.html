@@ -575,10 +575,16 @@ function vZ2(){
 
 let sc='res';
 const SUBC=[['res','Saldo y movimientos'],['mov','Resumen de movimientos']];
+let sc='res';
+const SUBC=[['res','Saldo y movimientos'],['mov','Resumen de movimientos']];
 function vCj(){
-  const h=vC().split('\n<div class=card>'),c=i=>h[i]?(i?'<div class=card>':'')+h[i]:'',mv=Object.values(S.c).sort((a,b)=>b.ts-a.ts).slice(0,40);
+  const mv=Object.values(S.c).sort((a,b)=>b.ts-a.ts).slice(0,40);
+  
   const lst=`<div class=card><h2>Historial (últimos ${mv.length})</h2>${mv.map(x=>`<div class=kv><span>${esc(x.concept)}<br><span class=mu>${x.date} · ${esc(x.detail||'')} · ${x.method}</span></span><b class="${x.out?'bad':'ok'}">${x.out?'−'+$$(x.out):'+'+$$(x.in)}</b></div>`).join('')||'<p class=mu>Sin movimientos</p>'}</div>`;
-  const body={res:c(0)+c(2),mov:lst}[sc];
+  
+  // AQUI ESTA EL ARREGLO: La pestaña 'res' ahora llama directamente a vC() completa
+  const body={res:vC(),mov:lst}[sc] || vC();
+  
   return `<div style="position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:9;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:6px 0;margin-bottom:6px">${SUBC.map(([k,l])=>`<button class="${sc===k?'':'s'}" style="width:auto;flex:0 0 auto;margin:0;padding:8px 14px" onclick="sc='${k}';render()">${l}</button>`).join('')}</div>`+body
 }
 function aj(i){const h=vAj().split('\n<div class=card>');return h[i]?(i?'<div class=card>':'')+h[i]:''}
